@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BriefReady - Stage 5 Integration Tests</title>
+</head>
+<body>
+  <p><a href="test-runner.html">← Back to Test Runner</a> | <a href="../index.html">Open BriefReady App</a></p>
+  <pre id="test-output"></pre>
+
+  <!-- Minimal mounted copy of BriefReady UI DOM for live integration testing -->
+  <div id="test-dom-fixture" style="display:none;">
+    <span id="draft-status" class="draft-indicator"></span>
+    <button type="button" id="btn-clear-draft"></button>
+    <div id="status-toast" hidden></div>
+    <strong id="metric-completeness"></strong>
+    <span id="metric-completeness-sub"></span>
+    <div id="metric-completeness-bar"></div>
+    <strong id="metric-risk"></strong>
+    <span id="metric-risk-badge"></span>
+    <span id="metric-risk-sub"></span>
+    <strong id="metric-confirmed"></strong>
+    <span id="metric-confirmed-sub"></span>
+    <strong id="metric-unresolved"></strong>
+    <span id="metric-unresolved-sub"></span>
+
+    <button type="button" class="demo-btn" data-demo="vagueWebsite"></button>
+    <button type="button" class="demo-btn" data-demo="ecommerceRequest"></button>
+    <button type="button" class="demo-btn" data-demo="appRedesign"></button>
+    <div id="intake-notice" hidden></div>
+    <textarea id="request-input"></textarea>
+    <button type="button" id="btn-analyze"></button>
+    <button type="button" id="btn-clear-input"></button>
+    <div id="evidence-viewer"></div>
+
+    <button type="button" id="tab-builder-view"></button>
+    <button type="button" id="tab-client-view"></button>
+    <button type="button" id="btn-copy-markdown"></button>
+    <button type="button" id="btn-copy-questions"></button>
+    <button type="button" id="btn-copy-client-msg"></button>
+    <button type="button" id="btn-copy-client-view"></button>
+    <button type="button" id="btn-download-brief"></button>
+    <button type="button" id="btn-reset"></button>
+
+    <div id="builder-view">
+      <div id="empty-brief-state"></div>
+      <div id="builder-sections" hidden>
+        <span id="risk-section-pill"></span>
+        <div id="risk-analysis-body"></div>
+        <span id="count-confirmed"></span>
+        <ul id="confirmed-list"></ul>
+        <form id="add-requirement-form">
+          <input type="text" id="new-req-text">
+          <select id="new-req-category"><option value="Feature">Feature</option><option value="Page">Page</option></select>
+          <button type="submit"></button>
+        </form>
+        <span id="count-review"></span>
+        <ul id="review-list"></ul>
+        <span id="count-unclear"></span>
+        <ul id="unclear-list"></ul>
+        <span id="count-missing"></span>
+        <ul id="missing-list"></ul>
+        <span id="count-contradictions"></span>
+        <ul id="contradictions-list"></ul>
+        <span id="count-deliverables"></span>
+        <ul id="deliverables-list"></ul>
+        <form id="add-deliverable-form">
+          <input type="text" id="new-deliverable-text">
+          <button type="submit"></button>
+        </form>
+        <span id="count-questions"></span>
+        <ol id="questions-list"></ol>
+        <form id="add-question-form">
+          <input type="text" id="new-question-text">
+          <button type="submit"></button>
+        </form>
+      </div>
+    </div>
+    <div id="client-view" hidden>
+      <pre id="client-message-preview"></pre>
+    </div>
+  </div>
+
+  <script src="../js/parser.js"></script>
+  <script src="../js/dataModel.js"></script>
+  <script src="../js/analyzer.js"></script>
+  <script src="../js/demos.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="test-framework.js"></script>
+  <script src="stage5-integration.test.js"></script>
+</body>
+</html>

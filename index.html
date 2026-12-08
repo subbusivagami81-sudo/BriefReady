@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefReady – Project Brief Analyzer</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <polyline points="9 15 11 17 15 13"></polyline>
+          </svg>
+        </span>
+        <span class="brand-name">BriefReady</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="draft-status" class="draft-indicator" role="status" aria-live="polite">Draft ready</span>
+        <button type="button" id="btn-clear-draft" class="btn btn-secondary btn-sm">Clear Draft</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header">
+      <div>
+        <h1>Project Brief Analyzer</h1>
+        <p class="subtitle">Turn unstructured client requests into structured project scopes.</p>
+      </div>
+      <div id="status-toast" class="status-toast" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="summary-grid" aria-label="Project summary metrics">
+      <article class="summary-card">
+        <span class="summary-label">Project Completeness</span>
+        <div class="summary-value-row">
+          <strong id="metric-completeness" class="summary-value">0%</strong>
+          <span id="metric-completeness-sub" class="summary-sub">0/5 baseline decisions</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="metric-completeness-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Scope Risk</span>
+        <div class="summary-value-row">
+          <strong id="metric-risk" class="summary-value">—</strong>
+          <span id="metric-risk-badge" class="pill pill-neutral">Not analyzed</span>
+        </div>
+        <span id="metric-risk-sub" class="summary-sub">Formula: min(100, 10V + 8M)</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Confirmed Requirements</span>
+        <div class="summary-value-row">
+          <strong id="metric-confirmed" class="summary-value">0</strong>
+          <span class="pill pill-green">Verified Scope</span>
+        </div>
+        <span id="metric-confirmed-sub" class="summary-sub">0 auto-extracted · 0 manual/edited</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Unresolved Decisions</span>
+        <div class="summary-value-row">
+          <strong id="metric-unresolved" class="summary-value">5</strong>
+          <span class="pill pill-grey">Baseline [TBD]</span>
+        </div>
+        <span id="metric-unresolved-sub" class="summary-sub">0 review · 0 vague · 0 conflicts</span>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <!-- Left Panel: Client Request Intake -->
+      <div class="panel intake-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Client Request Intake</h2>
+            <p class="panel-desc">Paste an unstructured email, message, or brief below.</p>
+          </div>
+        </div>
+
+        <div class="demo-bar">
+          <span class="demo-label">Load Demo:</span>
+          <button type="button" class="btn btn-ghost btn-sm demo-btn" data-demo="vagueWebsite">Vague Website</button>
+          <button type="button" class="btn btn-ghost btn-sm demo-btn" data-demo="ecommerceRequest">E-commerce Request</button>
+          <button type="button" class="btn btn-ghost btn-sm demo-btn" data-demo="appRedesign">App Redesign</button>
+        </div>
+
+        <div id="intake-notice" class="notice-banner" hidden></div>
+
+        <label for="request-input" class="sr-only">Original Client Request</label>
+        <textarea
+          id="request-input"
+          class="request-textarea"
+          rows="9"
+          placeholder="Paste the client's original message here, or select a demo example above..."
+        ></textarea>
+
+        <div class="intake-actions">
+          <button type="button" id="btn-analyze" class="btn btn-primary">Analyze Request</button>
+          <button type="button" id="btn-clear-input" class="btn btn-secondary">Clear Input</button>
+        </div>
+
+        <div id="evidence-viewer-wrap" class="evidence-viewer-wrap">
+          <div class="evidence-viewer-header">
+            <h3>Source Evidence &amp; Highlighted Wording</h3>
+            <div class="evidence-legend">
+              <span class="legend-item"><span class="swatch swatch-amber"></span>Unclear wording</span>
+              <span class="legend-item"><span class="swatch swatch-blue"></span>Selected evidence</span>
+            </div>
+          </div>
+          <div id="evidence-viewer" class="evidence-viewer">
+            <p class="muted-empty">Click <strong>Analyze Request</strong> to inspect source sentences, offsets, and highlighted unclear wording.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Generated Project Brief -->
+      <div class="panel brief-panel">
+        <div class="panel-header brief-header">
+          <div>
+            <h2>Generated Project Brief</h2>
+            <p class="panel-desc">Evidence-backed analysis with separated manual edits.</p>
+          </div>
+          <div class="view-toggle" role="tablist" aria-label="Brief View Mode">
+            <button type="button" id="tab-builder-view" class="toggle-btn active" role="tab" aria-selected="true">Builder View</button>
+            <button type="button" id="tab-client-view" class="toggle-btn" role="tab" aria-selected="false">Client View</button>
+          </div>
+        </div>
+
+        <div class="export-toolbar">
+          <button type="button" id="btn-copy-markdown" class="btn btn-secondary btn-sm">Copy Full Brief (MD)</button>
+          <button type="button" id="btn-copy-questions" class="btn btn-secondary btn-sm">Copy Questions Only</button>
+          <button type="button" id="btn-copy-client-msg" class="btn btn-secondary btn-sm">Copy Client Message</button>
+          <button type="button" id="btn-download-brief" class="btn btn-secondary btn-sm">Download Brief</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-sm">Reset</button>
+        </div>
+
+        <div id="builder-view" class="brief-content">
+          <div id="empty-brief-state" class="empty-brief-card">
+            <h3>No analysis run yet</h3>
+            <p>Enter a client request or choose one of the three demos on the left, then click <strong>Analyze Request</strong>.</p>
+          </div>
+
+          <div id="builder-sections" hidden>
+            <!-- 1. Risk Analysis -->
+            <section class="brief-section" id="section-risk">
+              <div class="section-head">
+                <h3>Risk Analysis</h3>
+                <span id="risk-section-pill" class="pill pill-neutral">Low</span>
+              </div>
+              <div id="risk-analysis-body" class="risk-box"></div>
+            </section>
+
+            <!-- 2. Confirmed Requirements -->
+            <section class="brief-section" id="section-confirmed">
+              <div class="section-head">
+                <h3>Confirmed Requirements</h3>
+                <span id="count-confirmed" class="pill pill-green">0</span>
+              </div>
+              <p class="section-hint">Only explicitly stated items (or explicitly added/confirmed by you) appear here. Click evidence to highlight its exact sentence.</p>
+              <ul id="confirmed-list" class="item-list"></ul>
+              <form id="add-requirement-form" class="inline-add-form">
+                <input type="text" id="new-req-text" placeholder="Add manual requirement..." aria-label="New manual requirement text">
+                <select id="new-req-category" aria-label="Requirement category">
+                  <option value="Feature">Feature</option>
+                  <option value="Page">Page</option>
+                  <option value="Technical">Technical</option>
+                  <option value="Integration">Integration</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+              </form>
+            </section>
+
+            <!-- 3. Requires Review -->
+            <section class="brief-section" id="section-review">
+              <div class="section-head">
+                <h3>Requires Review</h3>
+                <span id="count-review" class="pill pill-amber">0</span>
+              </div>
+              <p class="section-hint">Low-confidence, tentative, ambiguous, or negated statements are never auto-confirmed.</p>
+              <ul id="review-list" class="item-list"></ul>
+            </section>
+
+            <!-- 4. Unclear Wording -->
+            <section class="brief-section" id="section-unclear">
+              <div class="section-head">
+                <h3>Unclear Wording</h3>
+                <span id="count-unclear" class="pill pill-amber">0</span>
+              </div>
+              <ul id="unclear-list" class="item-list"></ul>
+            </section>
+
+            <!-- 5. Missing Decisions -->
+            <section class="brief-section" id="section-missing">
+              <div class="section-head">
+                <h3>Missing Decisions (Baseline Scope)</h3>
+                <span id="count-missing" class="pill pill-grey">5 [TBD]</span>
+              </div>
+              <ul id="missing-list" class="item-list"></ul>
+            </section>
+
+            <!-- 6. Contradictions -->
+            <section class="brief-section" id="section-contradictions">
+              <div class="section-head">
+                <h3>Contradictions</h3>
+                <span id="count-contradictions" class="pill pill-red">0</span>
+              </div>
+              <ul id="contradictions-list" class="item-list"></ul>
+            </section>
+
+            <!-- 7. Deliverables Checklist -->
+            <section class="brief-section" id="section-deliverables">
+              <div class="section-head">
+                <h3>Deliverables Checklist</h3>
+                <span id="count-deliverables" class="pill pill-neutral">0</span>
+              </div>
+              <ul id="deliverables-list" class="item-list"></ul>
+              <form id="add-deliverable-form" class="inline-add-form">
+                <input type="text" id="new-deliverable-text" placeholder="Add deliverable item..." aria-label="New deliverable text">
+                <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+              </form>
+            </section>
+
+            <!-- 8. Client Clarification Questions -->
+            <section class="brief-section" id="section-questions">
+              <div class="section-head">
+                <h3>Client Clarification Questions</h3>
+                <span id="count-questions" class="pill pill-neutral">0</span>
+              </div>
+              <ol id="questions-list" class="item-list numbered-list"></ol>
+              <form id="add-question-form" class="inline-add-form">
+                <input type="text" id="new-question-text" placeholder="Add custom client question..." aria-label="New client question">
+                <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div id="client-view" class="brief-content" hidden>
+          <div class="client-view-card">
+            <div class="client-view-header">
+              <div>
+                <h3>Client Clarification Message</h3>
+                <p class="section-hint">Polite, client-ready summary with unanswered questions only. Internal risk scores are never exposed here.</p>
+              </div>
+              <button type="button" id="btn-copy-client-view" class="btn btn-primary btn-sm">Copy Message</button>
+            </div>
+            <pre id="client-message-preview" class="client-message-preview"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/parser.js"></script>
+  <script src="js/dataModel.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/demos.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

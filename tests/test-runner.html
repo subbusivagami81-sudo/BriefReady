@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefReady – Complete Staged Test Suite</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 24px; color: #1E293B; background: #FFFFFF; }
+    h1 { color: #172B4D; margin-bottom: 6px; }
+    p { color: #64748B; margin-top: 0; }
+    .suite { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    pre { margin: 0; white-space: pre-wrap; font-size: 0.9rem; line-height: 1.5; }
+    .links { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    a { color: #2563EB; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>BriefReady – Staged Verification Suite</h1>
+  <p>Open individual stage runners or inspect combined unit test results below.</p>
+  <div class="links">
+    <a href="../index.html">← Back to BriefReady App</a>
+    <a href="stage1.html">Stage 1: Parsing Engine</a>
+    <a href="stage2.html">Stage 2: Data Model</a>
+    <a href="stage3.html">Stage 3: Analyzer &amp; Scoring</a>
+    <a href="stage5.html">Stage 5: Full Integration</a>
+  </div>
+  <div class="suite"><pre id="out-s1"></pre></div>
+  <div class="suite"><pre id="out-s2"></pre></div>
+  <div class="suite"><pre id="out-s3"></pre></div>
+
+  <script src="../js/parser.js"></script>
+  <script src="../js/dataModel.js"></script>
+  <script src="../js/analyzer.js"></script>
+  <script src="test-framework.js"></script>
+  <script>
+    // Run Stages 1, 2, 3 sequentially in this page
+    function loadScript(src, cb) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = cb;
+      document.body.appendChild(s);
+    }
+    loadScript('stage1-parser.test.js', function () {
+      document.getElementById('out-s1').textContent = formatSummary(window.Stage1Summary);
+      loadScript('stage2-datamodel.test.js', function () {
+        document.getElementById('out-s2').textContent = formatSummary(window.Stage2Summary);
+        loadScript('stage3-analyzer.test.js', function () {
+          document.getElementById('out-s3').textContent = formatSummary(window.Stage3Summary);
+        });
+      });
+    });
+
+    function formatSummary(summary) {
+      if (!summary) return '';
+      var lines = [
+        'SUITE: ' + summary.suite,
+        'TOTAL: ' + summary.total + ' | PASSED: ' + summary.passed + ' | FAILED: ' + summary.failed,
+        '---'
+      ];
+      summary.results.forEach(function (r) {
+        lines.push((r.passed ? '[PASS] ' : '[FAIL] ') + r.name + (r.error ? ' -> ' + r.error : ''));
+      });
+      return lines.join('\n');
+    }
+  </script>
+</body>
+</html>
